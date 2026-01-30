@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محاكاة الحرب الدولية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Cairo',sans-serif;background:black;color:white;overflow-x:hidden;}
+#space{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;}
+.star{position:absolute;width:2px;height:2px;background:white;border-radius:50%;opacity:0.8;animation:twinkle 4s infinite alternate;}
+.blackhole{position:absolute;width:60px;height:60px;background: radial-gradient(circle, rgba(0,0,0,1) 0%, rgba(0,0,0,0.8) 60%, rgba(255,255,255,0.1) 100%);border-radius:50%;animation:rotateHole 10s linear infinite;}
+@keyframes twinkle{0%{opacity:0.2;}50%{opacity:1;}100%{opacity:0.2;}}
+@keyframes rotateHole{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+
+.header{text-align:center;padding:20px;font-size:28px;font-weight:bold;background: rgba(0,0,0,0.6);border-bottom:1px solid #444;}
+
+.container{max-width:1200px;margin:20px auto;padding:0 20px;}
+
+/* مربعات المعلومات */
+.details{display:flex;flex-wrap:wrap;gap:15px;justify-content:center;margin-bottom:30px;background:rgba(0,0,0,0.4);padding:15px;border-radius:12px;position:relative;}
+.card{flex:1 1 250px;background: rgba(0,0,0,0.55); padding:20px;border-radius:14px;border:1px solid rgba(255,215,0,0.3);box-shadow:0 6px 15px rgba(0,0,0,0.5);}
+.card h4{margin-top:0;font-size:18px;font-weight:bold;background:linear-gradient(90deg,#FFD700,#FFA500);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:1px 1px 3px rgba(0,0,0,0.5);}
+.card p{font-size:15px;line-height:1.5;margin:0;padding-left:15px;}
+.card p span.label{color: gold;font-weight:bold;}
+.card p span.value{color: red;font-weight:bold;}
+
+/* اختيار الدول للحرب */
+.battle-select{background: rgba(50,50,50,0.85); padding:25px 30px; border-radius:12px; margin-top:20px; text-align:center; border:2px solid #FFD700; box-shadow:0 5px 15px rgba(255,215,0,0.5);}
+.battle-select h3{color:#FFD700;margin-bottom:15px;}
+select{width:45%;padding:15px;font-size:18px;border-radius:12px;border:none;margin:10px 5px;display:inline-block;background:#222;color:white;cursor:pointer;}
+select:hover{background:#333;}
+#startBattleBtn{padding:15px 25px;font-size:20px;color:white;background:red;font-weight:bold;border:none;border-radius:10px;display:block;margin:20px auto;cursor:pointer;}
+#startBattleBtn:hover{background:#ff3333;transform:scale(1.05);}
+
+/* قائمة الحرب */
+.battle-area{margin-top:20px;display:flex;flex-direction:column;gap:10px;justify-content:center;}
+.battle-box{background: rgba(0,0,0,0.55); padding:10px 15px; border-radius:8px; border:1px solid #fff; min-width:250px; text-align:center;margin:auto;}
+.battle-bar{height:30px; border-radius:6px; background:#333; overflow:hidden; position:relative; margin-top:5px;}
+.bar-fill{height:100%; width:0%; transition: width 0.1s linear; position:absolute; top:0; left:0; text-align:right; padding-right:5px; line-height:30px; font-weight:bold; color:white;}
+
+/* شاشة الفوز */
+.victory-screen{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);width:350px;height:auto;background: rgba(0,0,0,0.95);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;border:3px solid gold;border-radius:10px;padding:15px 20px;text-align:center;animation: popIn 0.8s forwards, victoryGlow 1s ease-in-out infinite alternate;}
+.victory-screen img{width:100px;height:60px;object-fit:contain;margin-bottom:10px;border:2px solid white;border-radius:5px;animation: flagWave 1s infinite alternate;}
+.victory-screen h2{font-size:22px;color:gold;margin-bottom:6px;text-shadow:1px 1px 4px black;}
+.victory-screen .close-btn{position:absolute;top:5px;right:8px;font-size:22px;color:white;cursor:pointer;font-weight:bold;transition:color 0.2s;}
+.victory-screen .close-btn:hover{color:red;}
+.victory-box{display:flex;justify-content:space-between;background: rgba(0,0,0,0.55); padding:8px 12px; border-radius:8px; border:1px solid #fff; margin:5px; min-width:140px; text-align:center; color:white;}
+.victory-box .remain{color:gold;}
+.victory-box .lost{color:red;}
+
+@keyframes popIn{0%{transform:translate(-50%,-50%) scale(0);opacity:0;}60%{transform:translate(-50%,-50%) scale(1.1);opacity:1;}100%{transform:translate(-50%,-50%) scale(1);}}
+@keyframes victoryGlow{from{box-shadow:0 0 15px gold;}to{box-shadow:0 0 35px gold;}}
+@keyframes flagWave{from{transform:rotate(-5deg);}to{transform:rotate(5deg);}}
+</style>
+</head>
+<body>
+<div id="space"></div>
+<div class="header">🚀 مركز المعلومات الدولية — حرب سريعة</div>
+
+<div class="container">
+  <select id="countrySelect" onchange="showDetails()"></select>
+  <div class="details" id="details">اختر دولة لعرض التفاصيل</div>
+
+  <div class="battle-select">
+    <h3>⚔️ اختر دولتين للحرب</h3>
+    <select id="battleCountry1"></select>
+    <select id="battleCountry2"></select>
+    <button id="startBattleBtn" onclick="startBattle()">ابدأ الحرب</button>
+  </div>
+
+  <div id="battleResult" class="battle-area"></div>
+</div>
+
+<audio id="victorySound" src="https://www.soundjay.com/button/sounds/button-3.mp3" preload="auto"></audio>
+
+<script>
+// خلفية النجوم والثقوب السوداء
+const space=document.getElementById("space");
+for(let i=0;i<150;i++){
+    let star=document.createElement("div");
+    star.className="star";
+    star.style.top=Math.random()*100+"%";
+    star.style.left=Math.random()*100+"%";
+    star.style.width=Math.random()*3+1+"px";
+    star.style.height=star.style.width;
+    star.style.animationDuration=2+Math.random()*3+"s";
+    space.appendChild(star);
+}
+for(let i=0;i<3;i++){
+    let hole=document.createElement("div");
+    hole.className="blackhole";
+    hole.style.top=Math.random()*80+"%";
+    hole.style.left=Math.random()*80+"%";
+    hole.style.width=40+Math.random()*80+"px";
+    hole.style.height=hole.style.width;
+    space.appendChild(hole);
+}
+
+// بيانات الدول مع معلومات موسعة
+const countries={
+"السعودية":{army:480000,tanks:1200,aircraft:850,navy:120,artillery:600,missiles:150,budget:75000000000,allies:["الإمارات","البحرين"],flag:"https://upload.wikimedia.org/wikipedia/commons/0/0d/Flag_of_Saudi_Arabia.svg",achievements:["حرب الخليج 1991 - حماية الحدود الجنوبية","مكافحة الإرهاب داخليًا وخارجيًا","استثمار كبير في الدفاع الجوي والصواريخ الباليستية","تطوير القوات البحرية والبرية الحديثة"],wars:[{name:"حرب الخليج 1991",losses:"500 قتيل",allies:["الإمارات","البحرين"],result:"فوز"},{name:"مكافحة الإرهاب 2015-2020",losses:"غير محدد",allies:[],result:"نجاح"}]},
+"أمريكا":{army:1400000,tanks:6000,aircraft:13000,navy:450,artillery:3000,missiles:2000,budget:877000000000,allies:["الناتو","اليابان","كوريا الجنوبية"],flag:"https://upload.wikimedia.org/wikipedia/en/a/a4/Flag_of_the_United_States.svg",achievements:["الحرب على العراق 2003 - السيطرة الجوية","أبرز انتصارات: القضاء على شبكات إرهابية دولية","تطوير التكنولوجيا العسكرية: طائرات بدون طيار وصواريخ دقيقة","توسيع التحالفات الدولية مع الناتو وآسيا"],wars:[{name:"حرب العراق 2003",losses:"4500 قتيل",allies:["الناتو"],result:"فوز"},{name:"الحرب على الإرهاب 2001-2021",losses:"غير محدد",allies:["باكستان","أفغانستان"],result:"نجاح"}]},
+"روسيا":{army:1000000,tanks:12000,aircraft:4000,navy:350,artillery:2800,missiles:2500,budget:86000000000,allies:["بيلاروسيا","الصين"],flag:"https://upload.wikimedia.org/wikipedia/en/f/f3/Flag_of_Russia.svg",achievements:["الحرب في سوريا 2015 - الدفاع عن مناطق استراتيجية","تطوير صواريخ متطورة وأنظمة دفاع جوي","تحالفات قوية مع الصين وبيلاروسيا","استعراضات عسكرية ضخمة لرفع الروح القتالية"],wars:[{name:"الحرب في سوريا",losses:"1500 قتيل",allies:["إيران","حزب الله"],result:"فوز"},{name:"الصراع الأوكراني",losses:"غير محدد",allies:["بيلاروسيا"],result:"مستمر"}]},
+"الصين":{army:2000000,tanks:5000,aircraft:3200,navy:400,artillery:5000,missiles:1800,budget:292000000000,allies:["روسيا","باكستان"],flag:"https://upload.wikimedia.org/wikipedia/commons/f/f3/Flag_of_China.svg",achievements:["الحرب ضد اليابان 1937-1945 - حماية السواحل","تطوير صواريخ باليستية وطائرات متقدمة","توسيع التحالفات الآسيوية","تدريب الجيش على استراتيجيات حديثة"],wars:[{name:"الحرب ضد اليابان",losses:"20,000 قتيل",allies:[],result:"فوز"},{name:"الصراع في بحر الصين الجنوبي",losses:"غير محدد",allies:["باكستان"],result:"مستمر"}]},
+"مصر":{army:450000,tanks:4000,aircraft:1100,navy:120,artillery:800,missiles:200,budget:5000000000,allies:["الأردن","السودان"],flag:"https://upload.wikimedia.org/wikipedia/commons/f/fe/Flag_of_Egypt.svg",achievements:["حرب أكتوبر 1973 - استعادة سيناء","تطوير القوات الجوية والبرية","حماية قناة السويس","تعاون عسكري مستمر مع الأردن والسودان"],wars:[{name:"حرب أكتوبر 1973",losses:"8,000 قتيل",allies:["سوريا"],result:"فوز"},{name:"حرب اليمن",losses:"غير محدد",allies:["الأردن"],result:"نجاح"}]}
+};
+
+// تهيئة القوائم
+const select=document.getElementById("countrySelect");
+const battle1=document.getElementById("battleCountry1");
+const battle2=document.getElementById("battleCountry2");
+Object.keys(countries).forEach(c=>{
+select.innerHTML+=`<option>${c}</option>`;
+battle1.innerHTML+=`<option>${c}</option>`;
+battle2.innerHTML+=`<option>${c}</option>`;
+});
+
+// عرض التفاصيل
+function showDetails(){
+const c=select.value;
+const d=countries[c];
+document.getElementById("details").innerHTML=`
+<div class="card"><h4>القوة العسكرية</h4>
+<p>
+<span class="label">🪖 الجنود:</span> <span class="value">${d.army}</span><br>
+<span class="label">🚛 الدبابات:</span> <span class="value">${d.tanks}</span><br>
+<span class="label">✈️ الطائرات:</span> <span class="value">${d.aircraft}</span><br>
+<span class="label">🚢 البحرية:</span> <span class="value">${d.navy}</span><br>
+<span class="label">مدفعية:</span> <span class="value">${d.artillery}</span><br>
+<span class="label">صواريخ:</span> <span class="value">${d.missiles}</span>
+</p></div>
+<div class="card"><h4>الميزانية</h4><p><span class="label">💰 الموازنة:</span> <span class="value">${d.budget.toLocaleString()}</span></p></div>
+<div class="card"><h4>الحلفاء</h4><p><span class="label">🌍 حلفاء:</span> ${d.allies.join(", ")}</p></div>
+<div class="card"><h4>إنجازات وحروب سابقة</h4>
+<ul>${d.achievements.map(a=>`<li>${a}</li>`).join("")}</ul>
+</div>
+`;
+}
+showDetails();
+
+// الحرب مع عدادات ديناميكية
+function startBattle(){
+    const c1=battle1.value, c2=battle2.value;
+    if(c1===c2){alert("اختر دولتين مختلفتين"); return;}
+    
+    // نسخ الكائنات لتعديلها أثناء المعركة
+    let d1=Object.assign({}, countries[c1]);
+    let d2=Object.assign({}, countries[c2]);
+    let orig1=Object.assign({}, d1);
+    let orig2=Object.assign({}, d2);
+
+    // إنشاء مربعات الحرب
+    document.getElementById("battleResult").innerHTML=`
+    <div class="battle-box"><strong>${c1}</strong>
+        <div class="battle-bar"><div class="bar-fill" id="barArmy1" style="background:gold;">0</div></div>
+        <div class="battle-bar"><div class="bar-fill" id="barPlanes1" style="background:gold;">0</div></div>
+        <div class="battle-bar"><div class="bar-fill" id="barMoney1" style="background:gold;">0</div></div>
+    </div>
+    <div class="battle-box"><strong>${c2}</strong>
+        <div class="battle-bar"><div class="bar-fill" id="barArmy2" style="background:red;">0</div></div>
+        <div class="battle-bar"><div class="bar-fill" id="barPlanes2" style="background:red;">0</div></div>
+        <div class="battle-bar"><div class="bar-fill" id="barMoney2" style="background:red;">0</div></div>
+    </div>`;
+
+    let steps=80, stepTime=100;
+    // تحديد الفائز عشوائي
+    let winner = Math.random() > 0.5 ? c1 : c2;
+
+    // حساب مقدار الخسارة لكل خطوة
+    let armyStep1=d1.army/steps, armyStep2=d2.army/steps;
+    let planesStep1=d1.aircraft/steps, planesStep2=d2.aircraft/steps;
+    let moneyStep1=d1.budget/steps, moneyStep2=d2.budget/steps;
+
+    // الفائز يخسر أقل
+    if(winner===c1){armyStep1*=0.4; planesStep1*=0.4; moneyStep1*=0.4;}
+    else{armyStep2*=0.4; planesStep2*=0.4; moneyStep2*=0.4;}
+
+    let count=0;
+    const interval=setInterval(()=>{
+        count++;
+        d1.army-=armyStep1; d2.army-=armyStep2;
+        d1.aircraft-=planesStep1; d2.aircraft-=planesStep2;
+        d1.budget-=moneyStep1; d2.budget-=moneyStep2;
+
+        // منع القيم السالبة
+        if(d1.army<0)d1.army=0;if(d2.army<0)d2.army=0;
+        if(d1.aircraft<0)d1.aircraft=0;if(d2.aircraft<0)d2.aircraft=0;
+        if(d1.budget<0)d1.budget=0;if(d2.budget<0)d2.budget=0;
+
+        // تحديث العدادات
+        document.getElementById("barArmy1").style.width=(d1.army/orig1.army*100)+"%";
+        document.getElementById("barArmy1").innerText=Math.floor(d1.army);
+        document.getElementById("barPlanes1").style.width=(d1.aircraft/orig1.aircraft*100)+"%";
+        document.getElementById("barPlanes1").innerText=Math.floor(d1.aircraft);
+        document.getElementById("barMoney1").style.width=(d1.budget/orig1.budget*100)+"%";
+        document.getElementById("barMoney1").innerText="$"+Math.floor(d1.budget).toLocaleString();
+
+        document.getElementById("barArmy2").style.width=(d2.army/orig2.army*100)+"%";
+        document.getElementById("barArmy2").innerText=Math.floor(d2.army);
+        document.getElementById("barPlanes2").style.width=(d2.aircraft/orig2.aircraft*100)+"%";
+        document.getElementById("barPlanes2").innerText=Math.floor(d2.aircraft);
+        document.getElementById("barMoney2").style.width=(d2.budget/orig2.budget*100)+"%";
+        document.getElementById("barMoney2").innerText="$"+Math.floor(d2.budget).toLocaleString();
+
+        if(count>=steps){
+            clearInterval(interval);
+            showVictory(winner, c1, c2, d1, d2, orig1, orig2);
+        }
+    }, stepTime);
+}
+
+// شاشة الفوز مع الخسائر والمتبقي لكل دولة
+function showVictory(winner, c1, c2, d1, d2, orig1, orig2){
+    let loser = (winner===c1)?c2:c1;
+    let originalWinner = countries[winner];
+    
+    // تحديد البيانات بناءً على الدولة الفائزة
+    let winArmyRemain = (winner===c1)?d1.army:d2.army;
+    let winArmyLost = (winner===c1)?orig1.army - d1.army:orig2.army - d2.army;
+    let winPlanesRemain = (winner===c1)?d1.aircraft:d2.aircraft;
+    let winPlanesLost = (winner===c1)?orig1.aircraft - d1.aircraft:orig2.aircraft - d2.aircraft;
+    let winMoneyRemain = (winner===c1)?d1.budget:d2.budget;
+    let winMoneyLost = (winner===c1)?orig1.budget - d1.budget:orig2.budget - d2.budget;
+
+    const screen=document.createElement("div");
+    screen.className="victory-screen";
+    screen.innerHTML=`
+        <span class="close-btn" onclick="this.parentElement.remove()">✖</span>
+        <img src="${originalWinner.flag}" alt="${winner}">
+        <h2>الفائز: ${winner}</h2>
+        <div class="victory-box"><span class="remain">🪖 متبقي: ${Math.floor(winArmyRemain)}</span><span class="lost">🪖 خسارة: ${Math.floor(winArmyLost)}</span></div>
+        <div class="victory-box"><span class="remain">✈️ متبقي: ${Math.floor(winPlanesRemain)}</span><span class="lost">✈️ خسارة: ${Math.floor(winPlanesLost)}</span></div>
+        <div class="victory-box"><span class="remain">💰 متبقي: $${Math.floor(winMoneyRemain).toLocaleString()}</span><span class="lost">💰 خسارة: $${Math.floor(winMoneyLost).toLocaleString()}</span></div>
+        <p>الحلفاء: ${originalWinner.allies.join(", ")}</p>
+    `;
+    document.body.appendChild(screen);
+    document.getElementById("victorySound").play();
+}
+</script>
+</body>
+</html>
